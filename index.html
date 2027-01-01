@@ -1,0 +1,123 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indian Tile Game for Knowledge</title>
+<meta name="claude:search" content="Indian Tile Game for Knowledge is a tile matching game for children with ten general knowledge topics on India, chapters, a local player profile and facts in Hindi and English.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2b1060">
+<style>
+:root{color-scheme:light;--bg:#2b1060;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170833}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;touch-action:manipulation}
+#app{max-width:440px;margin:auto;padding:10px}
+h1{font-size:23px;color:#ffe14d;margin:8px 0}
+button,input{font:800 16px system-ui,sans-serif;border:0;border-radius:14px}
+button{color:#fff;background:#e6006f;padding:12px;cursor:pointer;border-bottom:4px solid #0005}
+button:disabled{opacity:.45}
+input{width:100%;padding:14px;margin:6px 0;background:#fff;color:#111}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:84px;font-size:18px}
+.wide{display:block;width:100%;margin:10px 0}
+.card{background:#fff;color:#1c1033;border-radius:14px;padding:10px;margin:8px 0;text-align:left}
+#board{position:relative;aspect-ratio:4/3;margin:10px 0}
+.t{position:absolute;width:25%;height:33.33%;padding:0;border:3px solid #fff;border-radius:18px;box-shadow:0 6px 0 #0008;font-size:15px;line-height:1.1}
+.t b,#tray b{display:block;font-size:clamp(38px,12vw,54px);line-height:1.1}
+.t.off{filter:brightness(.6)}
+.t.hint{outline:6px solid #ffe14d}
+#tray{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:6px;border:3px solid #ffe14d;border-radius:14px;margin:14px 0}
+#tray span{height:52px;border-radius:9px;background:#fff2}
+#tray b{font-size:30px;line-height:52px}
+@keyframes in{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.boom{animation:boom .45s forwards}
+@keyframes boom{40%{transform:scale(1.5);box-shadow:0 0 22px 8px #ffe14d}to{transform:scale(0) rotate(180deg);opacity:0}}
+.nav{display:flex;gap:6px}.nav button{flex:1;font-size:13px;padding:12px 2px}
+</style></head><body><div id="app"></div>
+<script>
+const CH=[
+['🌊 नदियाँ','गंगा:गंगोत्री हिमनद से निकलती है|यमुना:यमुनोत्री से निकलती है|नर्मदा:अमरकंटक से निकलकर पश्चिम की ओर बहती है|गोदावरी:दक्षिण भारत की सबसे लंबी नदी|कृष्णा:महाबलेश्वर के पास से निकलती है|कावेरी:कर्नाटक के तलकावेरी से निकलती है|ब्रह्मपुत्र:तिब्बत में यारलुंग सांगपो कहलाती है|महानदी:इस पर हीराकुड बाँध बना है','🌊🏞️🐟🚣💧🌴🐬🌾'],
+['🏙️ बड़े शहर','दिल्ली:भारत की राजधानी|मुंबई:भारत की आर्थिक राजधानी|कोलकाता:हावड़ा ब्रिज के लिए मशहूर|चेन्नई:मरीना बीच के लिए मशहूर|बेंगलुरु:भारत का आईटी केंद्र|हैदराबाद:चारमीनार के लिए मशहूर|जयपुर:गुलाबी नगर|लखनऊ:उत्तर प्रदेश की राजधानी','🏛️🌆🌉🏖️💻🕌🏰🪁'],
+['🗺️ राज्य','राजस्थान:क्षेत्रफल में सबसे बड़ा राज्य, राजधानी जयपुर|गोवा:क्षेत्रफल में सबसे छोटा राज्य, राजधानी पणजी|केरल:राजधानी तिरुवनंतपुरम|पंजाब:पाँच नदियों की भूमि|गुजरात:एशियाई शेरों का घर, राजधानी गांधीनगर|असम:चाय के लिए मशहूर, राजधानी दिसपुर|बिहार:राजधानी पटना|तमिलनाडु:राजधानी चेन्नई','🐪🏖️🥥🌾🦁🍵🪷💃'],
+['🛕 मंदिर','विश्वनाथ:काशी विश्वनाथ मंदिर वाराणसी में है|सोमनाथ:गुजरात के समुद्र तट पर है|केदारनाथ:उत्तराखंड के हिमालय में है|जगन्नाथ:पुरी (ओडिशा) अपनी रथ यात्रा के लिए मशहूर है|मीनाक्षी:मदुरै (तमिलनाडु) में है|तिरुपति:वेंकटेश्वर मंदिर आंध्र प्रदेश में है|कोणार्क:ओडिशा का सूर्य मंदिर|बृहदेश्वर:तंजावुर में राजराज प्रथम ने बनवाया','🛕🌅🏔️🛞🌺⛰️🌞🪔'],
+['⚔️ 1857 की क्रांति','मंगल पांडे:जन्म 19 जुलाई 1827। 1857 में बैरकपुर में विद्रोह किया|लक्ष्मीबाई:जन्म 19 नवंबर 1828। झाँसी की वीर रानी|तात्या टोपे:जन्म 1814। कुशल सेनानायक|नाना साहेब:जन्म 1824। कानपुर में नेतृत्व किया|ज़फ़र:बहादुर शाह ज़फ़र, जन्म 24 अक्टूबर 1775, अंतिम मुग़ल बादशाह|हज़रत महल:बेगम हज़रत महल ने लखनऊ में नेतृत्व किया|कुँवर सिंह:जगदीशपुर (बिहार) के वीर, जन्म 1777|मेरठ:10 मई 1857 को यहाँ से क्रांति भड़की','🔥🐎🗡️🛡️👑🌹🦅📯'],
+['🇮🇳 आज़ादी के आंदोलन','स्वदेशी:1905 में बंगाल विभाजन के विरोध में शुरू हुआ|चंपारण:1917, भारत में गांधी जी का पहला सत्याग्रह|खेड़ा:1918, किसानों का लगान के विरुद्ध सत्याग्रह|जलियाँवाला:13 अप्रैल 1919 को अमृतसर में हत्याकांड|असहयोग:1920 में गांधी जी ने शुरू किया|दांडी:12 मार्च 1930 से नमक यात्रा|भारत छोड़ो:8 अगस्त 1942 को प्रस्ताव पास हुआ|आज़ादी:15 अगस्त 1947 को भारत आज़ाद हुआ','🧵🌱🚜🕯️✊🧂📢🇮🇳'],
+['🌟 महापुरुष','गांधी जी:जन्म 2 अक्टूबर 1869, राष्ट्रपिता|नेहरू जी:जन्म 14 नवंबर 1889, पहले प्रधानमंत्री|पटेल:सरदार पटेल, जन्म 31 अक्टूबर 1875, लौह पुरुष|आंबेडकर:जन्म 14 अप्रैल 1891, संविधान के शिल्पकार|भगत सिंह:जन्म 28 सितंबर 1907, महान क्रांतिकारी|सुभाष:सुभाष चंद्र बोस, जन्म 23 जनवरी 1897|विवेकानंद:जन्म 12 जनवरी 1863, युवाओं के प्रेरणास्रोत|टैगोर:रवींद्रनाथ टैगोर, जन्म 7 मई 1861, राष्ट्रगान के रचयिता','👓🌹🤝📘✊🎖️🧘✍️'],
+['⛰️ पर्वत','हिमालय:दुनिया की सबसे ऊँची पर्वतमाला|एवरेस्ट:दुनिया की सबसे ऊँची चोटी, 8849 मीटर, नेपाल-चीन सीमा पर|कंचनजंगा:सिक्किम-नेपाल सीमा पर 8586 मीटर ऊँची चोटी|नंदा देवी:उत्तराखंड की सबसे ऊँची चोटी|अरावली:भारत की सबसे पुरानी पर्वतमालाओं में से एक|विंध्याचल:मध्य भारत की प्रसिद्ध पर्वतमाला|सतपुड़ा:इसकी सबसे ऊँची चोटी धूपगढ़ है|नीलगिरि:ऊटी इन्हीं पहाड़ियों में है','🏔️🚩❄️🧗🏜️🌳🐅🚂'],
+['👨‍👩‍👧 जनसंख्या','उत्तर प्रदेश:2011 जनगणना में सबसे ज़्यादा आबादी (पहला स्थान)|महाराष्ट्र:आबादी में दूसरा स्थान (2011)|बिहार:आबादी में तीसरा स्थान (2011)|प. बंगाल:आबादी में चौथा स्थान (2011)|मध्य प्रदेश:आबादी में पाँचवाँ स्थान (2011)|तमिलनाडु:आबादी में छठा स्थान (2011)|राजस्थान:आबादी में सातवाँ स्थान (2011)|सिक्किम:सबसे कम आबादी वाला राज्य (2011)','🕌🚢📚🐟🐯🛕🐪🏔️'],
+['🦚 राष्ट्रीय प्रतीक','तिरंगा:भारत का राष्ट्रीय ध्वज|बाघ:राष्ट्रीय पशु|मोर:राष्ट्रीय पक्षी|कमल:राष्ट्रीय फूल|बरगद:राष्ट्रीय वृक्ष|आम:राष्ट्रीय फल|डॉल्फ़िन:गंगा डॉल्फ़िन राष्ट्रीय जलीय जीव है|जन गण मन:राष्ट्रगान','🇮🇳🐅🦚🪷🌳🥭🐬🎵']];
+const COL=['#e10600','#0047ff','#008a32','#ffd400','#7a00cc','#111111','#00e0e6','#ff4fb0'];
+const INK=['#fff','#fff','#fff','#111','#fff','#fff','#111','#111'];
+const MC=['#d50000','#0050d8','#00792e','#b45300','#7a00cc','#c2006b','#00707c','#6d4100','#33408f','#a3004b'];
+const EN=[["Rises from the Gangotri glacier", "Rises from Yamunotri", "Flows west from Amarkantak", "Longest river of South India", "Rises near Mahabaleshwar", "Rises at Talakaveri, Karnataka", "Called Yarlung Tsangpo in Tibet", "Hirakud Dam is built on it"], ["Capital of India", "Financial capital of India", "Famous for the Howrah Bridge", "Famous for Marina Beach", "India's IT hub", "Famous for the Charminar", "The Pink City", "Capital of Uttar Pradesh"], ["Largest state by area; capital Jaipur", "Smallest state by area; capital Panaji", "Capital: Thiruvananthapuram", "Land of five rivers", "Home of Asiatic lions; capital Gandhinagar", "Famous for tea; capital Dispur", "Capital: Patna", "Capital: Chennai"], ["Kashi Vishwanath Temple is in Varanasi", "On the sea coast of Gujarat", "In the Himalayas of Uttarakhand", "Puri, Odisha, is famous for its Rath Yatra", "In Madurai, Tamil Nadu", "Venkateswara Temple in Andhra Pradesh", "The Sun Temple of Odisha", "Built by Rajaraja I at Thanjavur"], ["Born 19 July 1827; rebelled at Barrackpore in 1857", "Born 19 November 1828; brave Rani of Jhansi", "Born 1814; a skilled commander", "Born 1824; led the revolt at Kanpur", "Bahadur Shah Zafar, born 24 October 1775; last Mughal emperor", "Begum Hazrat Mahal led the revolt in Lucknow", "Hero of Jagdishpur, Bihar; born 1777", "The revolt broke out here on 10 May 1857"], ["Began in 1905 against the Partition of Bengal", "1917: Gandhiji's first Satyagraha in India", "1918: farmers' Satyagraha against land tax", "Massacre in Amritsar on 13 April 1919", "Started by Gandhiji in 1920", "Salt March from 12 March 1930", "Resolution passed on 8 August 1942", "India became free on 15 August 1947"], ["Born 2 October 1869; Father of the Nation", "Born 14 November 1889; first Prime Minister", "Born 31 October 1875; Iron Man of India", "Born 14 April 1891; architect of the Constitution", "Born 28 September 1907; great revolutionary", "Subhas Chandra Bose, born 23 January 1897", "Born 12 January 1863; inspiration to youth", "Born 7 May 1861; wrote the National Anthem"], ["World's highest mountain range", "World's highest peak, 8849 m, Nepal-China border", "8586 m peak on the Sikkim-Nepal border", "Highest peak of Uttarakhand", "One of India's oldest mountain ranges", "A famous range of central India", "Its highest peak is Dhupgarh", "Ooty lies in these hills"], ["Most populous state (2011 Census)", "2nd in population (2011)", "3rd in population (2011)", "4th in population (2011)", "5th in population (2011)", "6th in population (2011)", "7th in population (2011)", "Least populous state (2011)"], ["India's National Flag", "National animal", "National bird", "National flower", "National tree", "National fruit", "The Ganges dolphin is the national aquatic animal", "National Anthem"]];
+const $=s=>document.querySelector(s),rnd=a=>a.sort(()=>Math.random()-.5);
+const E=s=>[...new Intl.Segmenter().segment(s)].map(x=>x.segment);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let P={name:'',user:'',stars:{},matches:0,score:0},sound=true,ac;
+try{Object.assign(P,JSON.parse(localStorage.getItem('gd')))}catch(e){}
+const save=()=>{try{localStorage.setItem('gd',JSON.stringify(P))}catch(e){}};
+const chStars=(t,c)=>P.stars[t+'-'+c]||0;
+const topicStars=t=>[0,1,2].reduce((a,c)=>a+chStars(t,c),0);
+function tone(list){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();list.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.07;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function view(h){$('#app').innerHTML=h;scrollTo(0,0)}
+const on=(id,f)=>$('#'+id).onclick=f;
+const push=()=>{if(history.state!==1)history.pushState(1,'')};
+onpopstate=()=>P.name?home():login();
+function intro(){
+ view(`<div style="padding-top:12vh"><img src="icon-512.png" alt="" width="200" style="border-radius:40px;animation:in .9s"><h1 style="font-size:34px">Indian Tile Game</h1><p>for Knowledge · खेलो और सीखो</p><button class="wide" id="start" style="font-size:22px">▶ Play</button><small>Version 9</small></div>`);
+ on('start',()=>{tone([523,659,784]);P.name&&P.user?home():login()});
+}
+function login(){
+ view(`<h1>🪔 Indian Tile Game</h1><p>for Knowledge · खेलो और सीखो</p><input id="n" maxlength="20" placeholder="आपका नाम (Your name)"><input id="u" maxlength="15" placeholder="यूज़र नेम (User name)"><p id="err"></p><button class="wide" id="go">Sign In ▶</button>`);
+ $('#n').value=P.name;$('#u').value=P.user;
+ on('go',()=>{const n=$('#n').value.trim(),u=$('#u').value.trim();if(!n||!u){$('#err').textContent='नाम और यूज़र नेम दोनों लिखें';return}P.name=n;P.user=u;save();home()});
+}
+function home(){
+ view(`<div class="top"><b>नमस्ते, ${esc(P.name)}!</b><button id="pr">👤 Profile</button></div><h1>आप कौन सा गेम खेलना पसंद करेंगे?</h1><div class="grid">${CH.map((c,i)=>`<button data-i="${i}" style="background:${MC[i]}">${c[0]}<br><small>⭐ ${topicStars(i)}/9</small></button>`).join('')}</div>`);
+ on('pr',profile);document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>chapters(+b.dataset.i));
+}
+function chapters(t){push();
+ view(`<h1>${CH[t][0]}</h1><div class="card">🎮 कैसे खेलें: खुली (चमकदार) टाइल दबाओ। 3 एक जैसी मिलाओ!</div>`+[0,1,2].map(c=>{const lock=c&&!chStars(t,c-1);return `<button class="wide" data-c="${c}" ${lock?'disabled':''} style="background:${MC[t]}">${lock?'🔒 ':''}Chapter ${c+1}${c==2?' · दोहराव':''}<br>${'⭐'.repeat(chStars(t,c))||'☆☆☆'}</button>`}).join('')+'<button class="wide" id="h">🏠 Home</button>');
+ on('h',home);document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>play(t,+b.dataset.c));
+}
+function profile(){push();
+ const done=Object.keys(P.stars).length,total=CH.reduce((a,c,i)=>a+topicStars(i),0);
+ view(`<h1>👤 ${esc(P.name)}</h1><p>@${esc(P.user)}</p><div class="card"><b>Progress Report</b><br>Chapters: ${done}/30<br>Stars: ${total}/90<br>Matches: ${P.matches}<br>Score: ${P.score}</div>`+CH.map((c,i)=>{const d=[0,1,2].filter(x=>chStars(i,x)).length;return `<div class="card">${c[0]}<br><progress max="3" value="${d}" style="width:100%"></progress>${d}/3 chapters · ⭐ ${topicStars(i)}/9</div>`}).join('')+'<button class="wide" id="h">🏠 Home</button><button class="wide" id="ed">Edit Name</button><button class="wide" id="del">Delete My Data</button>');
+ on('h',home);on('ed',login);let sure=false;on('del',e=>{if(!sure){sure=true;e.target.textContent='दोबारा दबाएँ: सब मिट जाएगा';return}P={name:'',user:'',stars:{},matches:0,score:0};save();login()});
+}
+function play(t,c){push();
+ const [title,d,icons]=CH[t],ic=E(icons),all=d.split('|').map((s,i)=>{const [n,f]=s.split(':');return{n,f,en:EN[t][i],e:ic[i],col:i}});
+ const items=c==0?all.slice(0,5):c==1?all.slice(3,8):rnd([...all]).slice(0,6);
+ let pos=[];for(let y=0;y<3;y++)for(let x=0;x<4;x++)pos.push({x:x*2,y:y*2,z:0});
+ for(let y=0;y<2;y++)for(let x=0;x<3;x++)pos.push({x:x*2+1,y:y*2+1,z:1});
+ let tiles=rnd(pos).slice(0,items.length*3).sort((a,b)=>a.z-b.z),tray=[],hist=[],helps=0,score=0,lock=false;
+ const blocked=(a,s)=>s.some(u=>u.z>a.z&&Math.abs(u.x-a.x)<2&&Math.abs(u.y-a.y)<2);
+ const left=()=>tiles.filter(u=>!u.gone),cnt=(a,k)=>a.filter(u=>u.k===k).length;
+ function deal(){let rest=left(),o=[];while(rest.length){const a=rnd(rest.filter(a=>!blocked(a,rest)))[0];o.push(a);rest=rest.filter(u=>u!==a)}
+  let i=0;[...new Set(tray.map(u=>u.k))].forEach(k=>{for(let n=cnt(tray,k);n<3&&i<o.length;n++)o[i++].k=k});
+  rnd([...Array((o.length-i)/3).keys()].map(n=>n%items.length)).forEach(k=>{for(let j=0;j<3;j++)o[i++].k=k})}
+ const look=k=>`background:${COL[items[k].col]};color:${INK[items[k].col]}`;
+ view(`<h1>${title} · Chapter ${c+1}</h1><b id="sc"></b><div id="board"></div><div id="tray"></div><div class="nav"><button id="h">🏠 Home</button><button id="un">↩️ Undo</button><button id="sh">🔀 Shuffle</button><button id="hi">💡 Hint</button><button id="sd">${sound?'🔊':'🔇'}</button></div>`);
+ function draw(){const L=left(),B=$('#board');B.textContent='';$('#sc').textContent='Score '+score+' · Tiles '+L.length;
+  L.forEach(a=>{const b=document.createElement('button'),no=blocked(a,L),it=items[a.k];b.className='t'+(no?' off':'');b.style.cssText=`left:${a.x*12.5}%;top:${a.y*100/6}%;z-index:${a.z+1};${look(a.k)}`;b.innerHTML=`<b>${it.e}</b>${it.n}`;b.onclick=()=>no||pick(a);a.el=b;B.append(b)});
+  $('#tray').innerHTML=[0,1,2,3,4,5,6].map(i=>tray[i]?`<span style="${look(tray[i].k)}"><b>${items[tray[i].k].e}</b></span>`:'<span></span>').join('')}
+ function pick(a){if(lock)return;a.gone=true;hist.push(a);const i=tray.map(u=>u.k).lastIndexOf(a.k);tray.splice(i<0?tray.length:i+1,0,a);draw();
+  if(cnt(tray,a.k)<3){tone([520]);if(tray.length>=7)over();return}
+  lock=true;tone([660,880,1100,1320]);tray.forEach((u,j)=>{if(u.k===a.k)$('#tray').children[j].classList.add('boom')});
+  const sc=$('#sc');setTimeout(()=>{if($('#sc')!==sc)return;tray=tray.filter(u=>u.k!==a.k);hist=hist.filter(u=>u.k!==a.k||tray.includes(u)||!u.gone);score+=10;P.matches++;P.score+=10;save();lock=false;draw();if(!left().length&&!tray.length)win()},460)}
+ function win(){const x=rnd([...items])[0],opts=rnd([x,...rnd(items.filter(i=>i!==x)).slice(0,2)]);
+  view(`<h1>🧠 Bonus Quiz</h1><div class="card">यह किसके बारे में है?<br><b>${x.f.split(x.n).join('_____')}</b></div>`+opts.map((o,i)=>`<button class="wide" data-o="${i}">${o.e} ${o.n}</button>`).join(''));
+  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const ok=opts[b.dataset.o]===x;if(ok){score+=20;P.score+=20;save();tone([784,1047,1319])}result(ok?'✅ सही जवाब! +20':'सही जवाब: '+x.n)})}
+ function result(q){const s=helps==0?3:helps<3?2:1;P.stars[t+'-'+c]=Math.max(s,chStars(t,c));save();tone([523,659,784,1047,1319]);
+  view(`<h1>🏆 Reward ${'⭐'.repeat(s)}</h1><p>${q}</p><p>Score ${score}</p><h1>आपने सीखा · You learnt</h1>`+items.map(x=>`<div class="card">${x.e} <b>${x.n}</b><br>${x.f}<br><i>${x.en}</i></div>`).join('')+`<button class="wide" id="nx">${c<2?'Next Chapter ▶':'More Topics ▶'}</button><button class="wide" id="h">🏠 Home</button>`);
+  on('nx',()=>c<2?play(t,c+1):home());on('h',home)}
+ function over(){lock=true;const p=document.createElement('div');p.className='card';p.innerHTML='<b>Tray Full! कोई बात नहीं 😊</b><button class="wide" id="co">↩️ Continue</button><button class="wide" id="re">🔁 Retry</button>';$('#tray').after(p);p.scrollIntoView({block:'end'});
+  on('re',()=>play(t,c));on('co',()=>{for(let i=0;i<3;i++){const a=hist.pop();if(a){a.gone=false;tray=tray.filter(u=>u!==a)}}helps+=3;lock=false;p.remove();draw()})}
+ on('h',home);
+ on('un',()=>{if(lock)return;const a=hist.pop();if(a){helps++;a.gone=false;tray=tray.filter(u=>u!==a);draw()}});
+ on('sh',()=>{if(lock)return;helps++;deal();draw()});
+ on('hi',()=>{if(lock)return;const L=left(),free=L.filter(a=>!blocked(a,L));const a=free.filter(a=>cnt(tray,a.k)+cnt(free,a.k)>=3).sort((x,y)=>cnt(tray,y.k)-cnt(tray,x.k))[0];if(a){helps++;a.el.classList.add('hint')}else $('#sc').textContent='Try Shuffle'});
+ on('sd',e=>{sound=!sound;e.target.textContent=sound?'🔊':'🔇'});
+ deal();draw();
+}
+intro();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
